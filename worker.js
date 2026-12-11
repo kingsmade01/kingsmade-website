@@ -1749,7 +1749,7 @@ function renderPublicationState(){
   buttons.forEach(button=>{if(button)button.disabled=!changed;});
 }
 async function openStorefrontPreview(){
-  window.open('/?preview=1','_blank','noopener');
+  window.open('/index.html?preview=1','_blank','noopener');
 }
 async function publishStorefrontChanges(){
   if(!confirm('Publish the current CMS changes to the storefront?'))return;
