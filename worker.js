@@ -200,6 +200,67 @@ async function requireAuth(request, env) {
   return null;
 }
 __name(requireAuth, "requireAuth");
+async function readCmsSnapshot(env) {
+  const [categories, heroes, content, socials, settings] = await Promise.all([
+    env.DB.prepare("SELECT * FROM km_categories ORDER BY sort_order,id").all(),
+    env.DB.prepare("SELECT * FROM km_hero_sections ORDER BY sort_order,id").all(),
+    env.DB.prepare("SELECT * FROM km_content_blocks ORDER BY block_key").all(),
+    env.DB.prepare("SELECT * FROM km_social_links ORDER BY sort_order,id").all(),
+    env.DB.prepare("SELECT setting_key,setting_value,updated_at FROM km_site_settings ORDER BY setting_key").all()
+  ]);
+  return {
+    categories: categories.results || [],
+    heroes: heroes.results || [],
+    content: content.results || [],
+    socials: socials.results || [],
+    settings: settings.results || []
+  };
+}
+
+function storefrontFromSnapshot(snapshot) {
+  const project = (rows, fields) => (rows || [])
+    .filter(row => Number(row.is_active) === 1)
+    .map(row => {
+      const item = {};
+      fields.forEach(field => { item[field] = row[field]; });
+      return item;
+    });
+  return {
+    heroes: project(snapshot.heroes, ["id","title","subtitle","body_text","image_url","mobile_image_url","video_url","button_text","button_url","sort_order","video_autoplay","video_loop","overlay_opacity","media_position"]),
+    categories: project(snapshot.categories, ["id","name","slug","description","cover_image_url","sort_order"]),
+    content: project(snapshot.content, ["block_key","title","body_text","settings_json"]),
+    socials: project(snapshot.socials, ["platform","label","url","icon_key","sort_order"]),
+    settings: (snapshot.settings || []).map(row => ({
+      setting_key: row.setting_key,
+      setting_value: row.setting_value
+    }))
+  };
+}
+
+async function getPublishedCmsSnapshot(env) {
+  let row = await env.DB.prepare(
+    "SELECT payload_json,published_at FROM km_site_publication WHERE id=1"
+  ).first();
+  if (!row) {
+    const initial = await readCmsSnapshot(env);
+    await env.DB.prepare(
+      "INSERT OR IGNORE INTO km_site_publication (id,payload_json,published_at) VALUES (1,?,CURRENT_TIMESTAMP)"
+    ).bind(JSON.stringify(initial)).run();
+    row = await env.DB.prepare(
+      "SELECT payload_json,published_at FROM km_site_publication WHERE id=1"
+    ).first();
+  }
+  if (!row) throw new Error("The published storefront snapshot could not be loaded.");
+  return {
+    snapshot: JSON.parse(row.payload_json),
+    published_at: row.published_at
+  };
+}
+
+function hasUnpublishedCmsChanges(draft, published) {
+  return JSON.stringify(draft) !== JSON.stringify(published);
+}
+
 async function api(request, env, url) {
   const path = url.pathname;
   const method = request.method.toUpperCase();
@@ -212,22 +273,16 @@ async function api(request, env, url) {
       exchange_rate_provider_configured: Boolean(env.FXAPI_KEY)
     });
   }
-  // Public, read-only storefront content. Only active customer-facing records are exposed.
+  // Public catalog endpoints expose only active, customer-facing data.
   if (path === "/api/storefront" && method === "GET") {
-    const [heroes,categories,content,socials,settings] = await Promise.all([
-      env.DB.prepare("SELECT id,title,subtitle,body_text,image_url,mobile_image_url,video_url,button_text,button_url,sort_order,video_autoplay,video_loop,overlay_opacity,media_position FROM km_hero_sections WHERE is_active=1 ORDER BY sort_order,id").all(),
-      env.DB.prepare("SELECT id,name,slug,description,cover_image_url,sort_order FROM km_categories WHERE is_active=1 ORDER BY sort_order,id").all(),
-      env.DB.prepare("SELECT block_key,title,body_text,settings_json FROM km_content_blocks WHERE is_active=1 ORDER BY block_key").all(),
-      env.DB.prepare("SELECT platform,label,url,icon_key,sort_order FROM km_social_links WHERE is_active=1 ORDER BY sort_order,id").all(),
-      env.DB.prepare("SELECT setting_key,setting_value FROM km_site_settings ORDER BY setting_key").all()
-    ]);
-    return json({
-      heroes:heroes.results||[],
-      categories:categories.results||[],
-      content:content.results||[],
-      socials:socials.results||[],
-      settings:settings.results||[]
-    },200,{"Cache-Control":"public, max-age=60, stale-while-revalidate=300"});
+    const publication = await getPublishedCmsSnapshot(env);
+    return json(storefrontFromSnapshot(publication.snapshot), 200, {"Cache-Control":"no-store"});
+  }
+  if (path === "/api/storefront/products" && method === "GET") {
+    const r = await env.DB.prepare(
+      "SELECT id,name,description,price_ngn,category,image_url,sizes_json,colors_json FROM products WHERE is_active=1 ORDER BY id DESC LIMIT 500"
+    ).all();
+    return json({products:r.results||[]}, 200, {"Cache-Control":"no-store"});
   }
   if (path === "/api/login" && method === "POST") {
     if(!checkOrigin(request))return json({error:"Request origin rejected."},403);
@@ -485,15 +540,42 @@ async function api(request, env, url) {
 
   // KINGSMADE CMS APIs — admin session is required by the Worker router.
   if (path === "/api/cms" && method === "GET") {
-    const [categories, heroes, content, socials, media, settings] = await Promise.all([
-      env.DB.prepare("SELECT * FROM km_categories ORDER BY sort_order,id").all(),
-      env.DB.prepare("SELECT * FROM km_hero_sections ORDER BY sort_order,id").all(),
-      env.DB.prepare("SELECT * FROM km_content_blocks ORDER BY block_key").all(),
-      env.DB.prepare("SELECT * FROM km_social_links ORDER BY sort_order,id").all(),
-      env.DB.prepare("SELECT * FROM km_media_assets ORDER BY id DESC LIMIT 300").all(),
-      env.DB.prepare("SELECT setting_key,setting_value,updated_at FROM km_site_settings ORDER BY setting_key").all()
-    ]);
-    return json({categories:categories.results||[],heroes:heroes.results||[],content:content.results||[],socials:socials.results||[],media:media.results||[],settings:settings.results||[]});
+    const snapshot = await readCmsSnapshot(env);
+    const published = await getPublishedCmsSnapshot(env);
+    const media = await env.DB.prepare(
+      "SELECT * FROM km_media_assets ORDER BY id DESC LIMIT 300"
+    ).all();
+    return json({
+      ...snapshot,
+      media: media.results || [],
+      publication: {
+        published_at: published.published_at,
+        has_unpublished_changes: hasUnpublishedCmsChanges(snapshot, published.snapshot)
+      }
+    });
+  }
+  if (path === "/api/cms/preview" && method === "GET") {
+    const snapshot = await readCmsSnapshot(env);
+    const published = await getPublishedCmsSnapshot(env);
+    return json({
+      ...storefrontFromSnapshot(snapshot),
+      preview: true,
+      publication: {
+        published_at: published.published_at,
+        has_unpublished_changes: hasUnpublishedCmsChanges(snapshot, published.snapshot)
+      }
+    });
+  }
+  if (path === "/api/cms/publish" && method === "POST") {
+    await getPublishedCmsSnapshot(env);
+    const snapshot = await readCmsSnapshot(env);
+    await env.DB.prepare(
+      "INSERT INTO km_site_publication (id,payload_json,published_at) VALUES (1,?,CURRENT_TIMESTAMP) ON CONFLICT(id) DO UPDATE SET payload_json=excluded.payload_json,published_at=CURRENT_TIMESTAMP"
+    ).bind(JSON.stringify(snapshot)).run();
+    const published = await env.DB.prepare(
+      "SELECT published_at FROM km_site_publication WHERE id=1"
+    ).first();
+    return json({ok:true,published_at:published?.published_at||null});
   }
   if (path === "/api/categories" && method === "GET") {
     const r=await env.DB.prepare("SELECT * FROM km_categories ORDER BY sort_order,id").all();
@@ -744,6 +826,8 @@ body::after{background-image:
       </div>
       <div class="top-actions">
         <div class="rate-pill" id="ratePill">USD/NGN \xB7 Loading\u2026</div>
+        <button class="btn ghost" id="previewStorefrontBtn" type="button">Preview</button>
+        <button class="btn" id="publishChangesBtn" type="button" disabled>Publish</button>
         <button class="btn ghost" id="refreshBtn">\u21BB Refresh</button>
       </div>
     </header>
@@ -890,6 +974,7 @@ body::after{background-image:
     </section>
     <section class="section" id="page-content">
       <div class="section-head"><h2>Website content studio</h2></div>
+      <div class="notice" id="publicationStatus" role="status">Checking publication status...</div>
       <div class="notice">Use supported keys to edit storefront text: header.wordmark; home.intro.eyebrow, home.intro.heading, home.intro.body; home.collection.eyebrow, home.collection.heading; home.banner.eyebrow, home.banner.heading, home.banner.button; footer.tagline, footer.note, footer.explore.heading, footer.explore.collection, footer.explore.accessories, footer.explore.footwear, footer.contact.heading, footer.contact.email, footer.contact.about, footer.currency.heading, footer.copyright. Put headings and labels in Title; put body copy in Text.</div>
       <div class="panel"><form id="contentForm" class="form-grid">
         <div class="field"><label>Content key</label><input id="contentKey" maxlength="140" required placeholder="home.intro.heading"></div>
@@ -1141,7 +1226,7 @@ async function loadAll(){
     state.complaints=co.complaints||[];
     state.fx=fx;
     state.inventory=inv||{products:[],movements:[]};
-    try{cmsState=await api('/api/cms')}catch{}
+    try{cmsState=await api('/api/cms');renderPublicationState()}catch{}
 
     renderOverview();
     renderProducts();
@@ -1650,7 +1735,36 @@ async function refreshFx(){
 
 
 function cmsRows(headers,rows){return table(headers,rows);}
-async function cmsRefresh(){cmsState=await api('/api/cms');renderCmsPage(state.page);}
+function renderPublicationState(){
+  const info=cmsState.publication||{};
+  const status=$('publicationStatus');
+  const buttons=[$('publishChangesBtn')];
+  const changed=Boolean(info.has_unpublished_changes);
+  if(status){
+    status.textContent=changed
+      ?'You have unpublished storefront changes. Preview the draft before publishing.'
+      :'The published storefront matches your saved CMS content.';
+    if(info.published_at)status.textContent+=' Last published: '+info.published_at+'.';
+  }
+  buttons.forEach(button=>{if(button)button.disabled=!changed;});
+}
+async function openStorefrontPreview(){
+  window.open('/?preview=1','_blank','noopener');
+}
+async function publishStorefrontChanges(){
+  if(!confirm('Publish the current CMS changes to the storefront?'))return;
+  const buttons=[$('publishChangesBtn')];
+  buttons.forEach(button=>{if(button)button.disabled=true;});
+  try{
+    await api('/api/cms/publish',{method:'POST'});
+    await cmsRefresh();
+    toast('Storefront changes published.');
+  }catch(error){
+    buttons.forEach(button=>{if(button)button.disabled=false;});
+    toast(error.message);
+  }
+}
+async function cmsRefresh(){cmsState=await api('/api/cms');renderCmsPage(state.page);renderPublicationState();}
 async function cmsDelete(path,label){if(!confirm('Delete this '+label+'?'))return;try{await api(path,{method:'DELETE'});await cmsRefresh();toast(label+' deleted.');}catch(e){toast(e.message);}}
 function editHero(id){
   const h=cmsState.heroes.find(x=>x.id===id);if(!h)return;
@@ -1737,6 +1851,8 @@ $('socialForm').addEventListener('submit',async e=>{e.preventDefault();try{await
 $('appearanceForm').addEventListener('submit',async e=>{e.preventDefault();const v={};for(const [id,key] of Object.entries({appearancePrimary:'appearance.primary',appearanceAccent:'appearance.accent',appearanceSurface:'appearance.surface',appearanceText:'appearance.text',appearanceHeading:'appearance.heading_font',appearanceBody:'appearance.body_font'}))v[key]=$(id).value;try{await api('/api/site-settings',{method:'PUT',body:JSON.stringify(v)});await cmsRefresh();toast('Appearance settings saved.');}catch(x){toast(x.message);}});
 $('checkoutForm').addEventListener('submit',async e=>{e.preventDefault();const v={};for(const [id,key] of Object.entries({checkoutHeading:'checkout.heading',checkoutIntro:'checkout.intro',checkoutSummary:'checkout.summary_heading',checkoutButton:'checkout.button_text',checkoutDelivery:'checkout.delivery_heading',checkoutContact:'checkout.contact_heading',checkoutFooter:'checkout.footer'}))v[key]=$(id).value;try{await api('/api/site-settings',{method:'PUT',body:JSON.stringify(v)});await cmsRefresh();toast('Checkout content saved.');}catch(x){toast(x.message);}});
 // Login listeners are bound immediately after login() above.
+$('previewStorefrontBtn').addEventListener('click',openStorefrontPreview);
+$('publishChangesBtn').addEventListener('click',publishStorefrontChanges);
 $('logoutBtn').addEventListener('click',logout);
 $('refreshBtn').addEventListener('click',loadAll);
 $('menuBtn').addEventListener('click',()=>$('sidebar').classList.toggle('open'));

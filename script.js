@@ -9,6 +9,8 @@ const CONFIG = {
   x: ""          // Add official X URL
 };
 
+const previewMode = new URLSearchParams(window.location.search).get("preview") === "1";
+
 const state = {
   products: [],
   categories: [],
@@ -70,7 +72,7 @@ async function loadProducts() {
   const container = $("products");
 
   try {
-    const response = await fetch("/api/products", {
+    const response = await fetch("/api/storefront/products", {
       headers: { "Accept": "application/json" }
     });
 
@@ -527,14 +529,62 @@ function renderManagedContent(blocks) {
   });
 }
 
+function applyManagedSettings(settings) {
+  if (!Array.isArray(settings)) return;
+  const values = new Map(settings.map(item => [item.setting_key, item.setting_value]));
+  const root = document.documentElement;
+  const colorPattern = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+  [
+    ["appearance.primary", "--black"],
+    ["appearance.accent", "--gold"],
+    ["appearance.surface", "--cream"],
+    ["appearance.surface", "--ivory"]
+  ].forEach(([key, property]) => {
+    const value = String(values.get(key) || "").trim();
+    if (colorPattern.test(value)) root.style.setProperty(property, value);
+  });
+  const textColor = String(values.get("appearance.text") || "").trim();
+  if (colorPattern.test(textColor)) document.body.style.color = textColor;
+  const heading = String(values.get("appearance.heading_font") || "").replace(/[^a-z0-9 ,-]/gi, "").trim().slice(0, 80);
+  const body = String(values.get("appearance.body_font") || "").replace(/[^a-z0-9 ,-]/gi, "").trim().slice(0, 80);
+  if (heading) root.style.setProperty("--serif", '"' + heading + '", Georgia, serif');
+  if (body) root.style.setProperty("--sans", '"' + body + '", Arial, sans-serif');
+}
+
+function showPreviewBanner() {
+  const banner = document.createElement("div");
+  banner.setAttribute("role", "status");
+  banner.textContent = "PREVIEW MODE — DRAFT CHANGES ARE NOT PUBLISHED";
+  banner.style.cssText = "position:relative;z-index:25;padding:10px 16px;text-align:center;background:#c8ad78;color:#171715;font:600 11px/1.4 system-ui;letter-spacing:1.2px";
+  document.body.prepend(banner);
+}
+
+function showPreviewError() {
+  const main = document.querySelector("main");
+  const footer = document.querySelector(".footer");
+  if (main) main.hidden = true;
+  if (footer) footer.hidden = true;
+  const message = document.createElement("div");
+  message.setAttribute("role", "alert");
+  message.textContent = "Preview unavailable. Sign in to the admin dashboard and open the preview again.";
+  message.style.cssText = "margin:48px auto;max-width:640px;padding:28px;text-align:center;background:#f5f1e9;color:#171715;font:16px/1.6 system-ui";
+  document.body.appendChild(message);
+}
+
 async function initializeCmsStorefront(){
+  if (previewMode) showPreviewBanner();
   try{
-    const response=await fetch("/api/storefront",{headers:{"Accept":"application/json"}});
-    if(!response.ok)return;
+    const endpoint=previewMode?"/api/cms/preview":"/api/storefront";
+    const response=await fetch(endpoint,{headers:{"Accept":"application/json"},credentials:"same-origin"});
+    if(!response.ok){
+      if(previewMode)showPreviewError();
+      return;
+    }
     const data=await response.json();
     state.categories=Array.isArray(data.categories)?data.categories:[];
     renderManagedHero(data.heroes||[]);
     renderManagedContent(data.content||[]);
+    applyManagedSettings(data.settings||[]);
     initializeSocialLinks(data.socials||[]);
     if(state.categories.length){
       const filters=document.querySelector("#filterPanel");
@@ -555,8 +605,9 @@ async function initializeCmsStorefront(){
       renderProducts();
     }
   }catch(error){
-    console.warn("KINGSMADE managed content unavailable; using storefront defaults.",error);
-    initializeSocialLinks();
+    console.warn("KINGSMADE managed content unavailable.",error);
+    if(previewMode)showPreviewError();
+    else initializeSocialLinks();
   }
 }
 
