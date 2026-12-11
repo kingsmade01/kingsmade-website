@@ -1892,10 +1892,20 @@ $('inventoryForm').addEventListener('submit',async e=>{
 var worker_default = {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const readStaticBinding = (name) => {
+      if (typeof env[name] === "string") return env[name];
+      let value = "";
+      for (let index = 0; index < 20; index += 1) {
+        const chunk = env[name + "_" + index];
+        if (typeof chunk !== "string") break;
+        value += chunk;
+      }
+      return value || undefined;
+    };
     const staticAssets = {
-      "/index.html": [env.STOREFRONT_HTML, "text/html; charset=utf-8"],
-      "/script.js": [env.STOREFRONT_JS, "text/javascript; charset=utf-8"],
-      "/style.css": [env.STOREFRONT_CSS, "text/css; charset=utf-8"]
+      "/index.html": [readStaticBinding("STOREFRONT_HTML"), "text/html; charset=utf-8"],
+      "/script.js": [readStaticBinding("STOREFRONT_JS"), "text/javascript; charset=utf-8"],
+      "/style.css": [readStaticBinding("STOREFRONT_CSS"), "text/css; charset=utf-8"]
     };
     const staticAsset = staticAssets[url.pathname];
     if ((request.method === "GET" || request.method === "HEAD") && staticAsset && typeof staticAsset[0] === "string") {
