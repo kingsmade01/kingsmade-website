@@ -890,9 +890,9 @@ body::after{background-image:
     </section>
     <section class="section" id="page-content">
       <div class="section-head"><h2>Website content studio</h2></div>
-      <div class="notice">Create editable content blocks for headings, descriptions, announcements, footer copy, navigation labels and other storefront text. Each block has a unique key so the storefront can request the exact content.</div>
+      <div class="notice">Use supported keys to edit storefront text: header.wordmark; home.intro.eyebrow, home.intro.heading, home.intro.body; home.collection.eyebrow, home.collection.heading; home.banner.eyebrow, home.banner.heading, home.banner.button; footer.tagline, footer.note, footer.explore.heading, footer.explore.collection, footer.explore.accessories, footer.explore.footwear, footer.contact.heading, footer.contact.email, footer.contact.about, footer.currency.heading, footer.copyright. Put headings and labels in Title; put body copy in Text.</div>
       <div class="panel"><form id="contentForm" class="form-grid">
-        <div class="field"><label>Content key</label><input id="contentKey" maxlength="140" required placeholder="home.hero.tagline"></div>
+        <div class="field"><label>Content key</label><input id="contentKey" maxlength="140" required placeholder="home.intro.heading"></div>
         <div class="field"><label>Title / small heading</label><input id="contentTitle" maxlength="180"></div>
         <div class="field span2"><label>Text / content</label><textarea id="contentBody" rows="4"></textarea></div>
         <div class="field span2"><label>Optional settings JSON</label><textarea id="contentSettings" rows="2" placeholder='{"placement":"footer"}'></textarea></div>
@@ -1700,6 +1700,7 @@ function editCategory(id){
   modal('Edit category','<form id="editCategoryForm"><div class="form-grid">'+
     '<div class="field"><label>Name</label><input name="name" required value="'+esc(c.name)+'"></div>'+
     '<div class="field"><label>URL slug</label><input name="slug" required value="'+esc(c.slug)+'"></div>'+
+    '<div class="field"><label>Parent category ID (optional)</label><input name="parent_id" type="number" min="1" value="'+esc(c.parent_id||'')+'"></div>'+
     '<div class="field span2"><label>Description</label><textarea name="description" rows="3">'+esc(c.description)+'</textarea></div>'+
     '<div class="field span2"><label>Cover image URL</label><input name="cover_image_url" type="url" value="'+esc(c.cover_image_url)+'"></div>'+
     '<div class="field"><label>Display order</label><input name="sort_order" type="number" value="'+Number(c.sort_order||0)+'"></div>'+
@@ -1717,9 +1718,9 @@ async function duplicateHero(id){
   }catch(e){toast(e.message);}
 }
 function renderCmsPage(page){
-  if(page==='categories')$('categoriesTable').innerHTML=cmsRows(['CATEGORY','SLUG','PARENT','ORDER','STATUS','ACTION'],cmsState.categories.map(c=>'<tr><td>'+esc(c.name)+'</td><td>'+esc(c.slug)+'</td><td>'+esc(c.parent_id||'—')+'</td><td>'+c.sort_order+'</td><td>'+statusBadge(c.is_active?'active':'inactive')+'</td><td><button class="btn ghost small" onclick="cmsDelete(\'/api/categories/'+c.id+'\',\'category\')">Delete</button></td></tr>'));
+  if(page==='categories')$('categoriesTable').innerHTML=cmsRows(['CATEGORY','SLUG','PARENT','ORDER','STATUS','ACTION'],cmsState.categories.map(c=>'<tr><td>'+esc(c.name)+'</td><td>'+esc(c.slug)+'</td><td>'+esc(c.parent_id||'—')+'</td><td>'+c.sort_order+'</td><td>'+statusBadge(c.is_active?'active':'inactive')+'</td><td><div class=\"actions\"><button class=\"btn ghost small\" onclick=\"editCategory('+Number(c.id)+')\">Edit</button><button class=\"btn ghost small\" onclick=\"cmsDelete(\'/api/categories/'+c.id+'\',\'category\')\">Delete</button></div></td></tr>'));
   if(page==='hero')$('heroTable').innerHTML=cmsRows(['SLIDE','IMAGE / VIDEO','ORDER','STATUS','ACTION'],cmsState.heroes.map(h=>'<tr><td>'+esc(h.title||h.subtitle||'Untitled slide')+'</td><td>'+esc(h.video_url||h.image_url||'—')+'</td><td>'+h.sort_order+'</td><td>'+statusBadge(h.is_active?'active':'inactive')+'</td><td><div class="actions"><button class="btn ghost small" onclick="editHero('+h.id+')">Edit</button><button class="btn ghost small" onclick="duplicateHero('+h.id+')">Duplicate</button><button class="btn ghost small" onclick="cmsDelete(\'/api/hero/'+h.id+'\',\'hero slide\')">Delete</button></div></td></tr>'));
-  if(page==='content')$('contentTable').innerHTML=cmsRows(['KEY','TITLE','TEXT','UPDATED','ACTION'],cmsState.content.map(c=>'<tr><td>'+esc(c.block_key)+'</td><td>'+esc(c.title)+'</td><td>'+esc(c.body_text)+'</td><td>'+esc(c.updated_at)+'</td></tr>'));
+  if(page==='content')$('contentTable').innerHTML=cmsRows(['KEY','TITLE','TEXT','UPDATED','ACTION'],cmsState.content.map(c=>'<tr><td>'+esc(c.block_key)+'</td><td>'+esc(c.title)+'</td><td>'+esc(c.body_text)+'</td><td>'+esc(c.updated_at)+'</td><td><button class=\"btn ghost small\" onclick=\"editContent('+Number(c.id)+')\">Edit</button></td></tr>'));
   if(page==='media')$('mediaTable').innerHTML=cmsRows(['TITLE','TYPE','URL','ALT TEXT','ACTION'],cmsState.media.map(m=>'<tr><td>'+esc(m.title)+'</td><td>'+esc(m.asset_type)+'</td><td style="max-width:260px;overflow:hidden;text-overflow:ellipsis">'+esc(m.asset_url)+'</td><td>'+esc(m.alt_text)+'</td><td><button class="btn ghost small" onclick="cmsDelete(\'/api/media/'+m.id+'\',\'media asset\')">Delete</button></td></tr>'));
   if(page==='social')$('socialTable').innerHTML=cmsRows(['PLATFORM','LABEL','URL','ICON','STATUS','ACTION'],cmsState.socials.map(x=>'<tr><td>'+esc(x.platform)+'</td><td>'+esc(x.label)+'</td><td>'+esc(x.url)+'</td><td>'+esc(x.icon_key)+'</td><td>'+statusBadge(x.is_active?'active':'inactive')+'</td><td><div class="actions"><button class="btn ghost small" onclick="editSocial('+x.id+')">Edit</button><button class="btn ghost small" onclick="cmsDelete(\'/api/social/'+x.id+'\',\'social link\')">Delete</button></div></td></tr>'));
   if(page==='appearance'||page==='checkout'){

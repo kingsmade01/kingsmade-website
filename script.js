@@ -11,6 +11,7 @@ const CONFIG = {
 
 const state = {
   products: [],
+  categories: [],
   cart: JSON.parse(localStorage.getItem("km_cart") || "[]"),
   category: "All",
   search: "",
@@ -53,6 +54,11 @@ function categoryOf(product) {
   if (/men|male/.test(category)) return "Men";
 
   return "Clothing";
+}
+
+function normalizeCategory(value) {
+  return String(value || "").toLowerCase().trim()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
 function saveCart() {
@@ -105,13 +111,19 @@ function filteredProducts() {
   let products = [...state.products];
 
   if (state.category !== "All") {
-    products = products.filter(p => {
-      const main = categoryOf(p);
-      const actual = String(p.category || "").toLowerCase();
-      const filter = state.category.toLowerCase();
+    const filter = normalizeCategory(state.category);
+    const selected = state.categories.find(c => normalizeCategory(c.slug) === filter);
+    const filterValues = [filter, normalizeCategory(selected && selected.name)].filter(Boolean);
 
-      return main.toLowerCase() === filter ||
-        actual.includes(filter);
+    products = products.filter(p => {
+      const productValues = [
+        normalizeCategory(categoryOf(p)),
+        normalizeCategory(p.category)
+      ];
+
+      return filterValues.some(value => productValues.some(productValue =>
+        productValue === value || productValue.split("-").includes(value)
+      ));
     });
   }
 
@@ -479,18 +491,60 @@ function renderManagedHero(slides){
   }
 }
 
+const CONTENT_BINDINGS = {
+  "header.wordmark": [".header .wordmark, .footer-logo", "title"],
+  "home.intro.eyebrow": [".intro .eyebrow", "title"],
+  "home.intro.heading": [".intro h2", "title"],
+  "home.intro.body": [".intro > p:last-child", "body_text"],
+  "home.collection.eyebrow": [".collection-heading .eyebrow", "title"],
+  "home.collection.heading": [".collection-heading h2", "title"],
+  "home.banner.eyebrow": [".brand-banner .eyebrow", "title"],
+  "home.banner.heading": [".brand-banner h2", "title"],
+  "home.banner.button": [".brand-banner .light-button", "body_text"],
+  "footer.tagline": [".footer-main > div:first-child > p:first-of-type", "body_text"],
+  "footer.note": [".footer-note", "body_text"],
+  "footer.explore.heading": [".footer-main > div:nth-child(2) h3", "title"],
+  "footer.explore.collection": [".footer-main > div:nth-child(2) a:nth-of-type(1)", "body_text"],
+  "footer.explore.accessories": [".footer-main > div:nth-child(2) a:nth-of-type(2)", "body_text"],
+  "footer.explore.footwear": [".footer-main > div:nth-child(2) a:nth-of-type(3)", "body_text"],
+  "footer.contact.heading": [".footer-main > div:nth-child(3) h3", "title"],
+  "footer.contact.email": [".footer-main > div:nth-child(3) a:nth-of-type(1)", "body_text"],
+  "footer.contact.about": [".footer-main > div:nth-child(3) a:nth-of-type(2)", "body_text"],
+  "footer.currency.heading": [".footer-main > div:nth-child(4) h3", "title"],
+  "footer.copyright": [".footer-bottom > span:first-child", "body_text"]
+};
+
+function renderManagedContent(blocks) {
+  if (!Array.isArray(blocks)) return;
+  blocks.forEach(block => {
+    const binding = CONTENT_BINDINGS[block.block_key];
+    if (!binding) return;
+    const value = String(block[binding[1]] || "").trim();
+    if (!value) return;
+    document.querySelectorAll(binding[0]).forEach(element => {
+      element.textContent = value;
+    });
+  });
+}
+
 async function initializeCmsStorefront(){
   try{
     const response=await fetch("/api/storefront",{headers:{"Accept":"application/json"}});
     if(!response.ok)return;
     const data=await response.json();
+    state.categories=Array.isArray(data.categories)?data.categories:[];
     renderManagedHero(data.heroes||[]);
+    renderManagedContent(data.content||[]);
     initializeSocialLinks(data.socials||[]);
-    if(Array.isArray(data.categories)&&data.categories.length){
-      const filters=document.querySelector(".filters");
+    if(state.categories.length){
+      const filters=document.querySelector("#filterPanel");
       if(filters){
-        filters.replaceChildren();
-        data.categories.forEach(category=>{
+        const allButton=document.createElement("button");
+        allButton.type="button";allButton.className="filter active";
+        allButton.dataset.filter="All";allButton.textContent="ALL";
+        allButton.addEventListener("click",()=>setCategory("All"));
+        filters.replaceChildren(allButton);
+        state.categories.forEach(category=>{
           const button=document.createElement("button");
           button.type="button";button.className="filter";
           button.dataset.filter=category.slug;button.textContent=category.name;
@@ -498,6 +552,7 @@ async function initializeCmsStorefront(){
           filters.appendChild(button);
         });
       }
+      renderProducts();
     }
   }catch(error){
     console.warn("KINGSMADE managed content unavailable; using storefront defaults.",error);
@@ -539,7 +594,11 @@ document.querySelectorAll(".filter").forEach(button => {
 
 document.querySelectorAll("[data-category-link]").forEach(link => {
   link.addEventListener("click", () => {
-    setCategory(link.dataset.categoryLink);
+    const label = normalizeCategory(link.dataset.categoryLink);
+    const configured = state.categories.find(category =>
+      normalizeCategory(category.name) === label || normalizeCategory(category.slug) === label
+    );
+    setCategory(configured ? configured.slug : link.dataset.categoryLink);
   });
 });
 
