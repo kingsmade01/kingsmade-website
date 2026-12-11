@@ -1892,6 +1892,22 @@ $('inventoryForm').addEventListener('submit',async e=>{
 var worker_default = {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const staticAssets = {
+      "/index.html": [env.STOREFRONT_HTML, "text/html; charset=utf-8"],
+      "/script.js": [env.STOREFRONT_JS, "text/javascript; charset=utf-8"],
+      "/style.css": [env.STOREFRONT_CSS, "text/css; charset=utf-8"]
+    };
+    const staticAsset = staticAssets[url.pathname];
+    if ((request.method === "GET" || request.method === "HEAD") && staticAsset && typeof staticAsset[0] === "string") {
+      return new Response(request.method === "HEAD" ? null : staticAsset[0], {
+        headers: {
+          "Content-Type": staticAsset[1],
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff",
+          "Referrer-Policy": "strict-origin-when-cross-origin"
+        }
+      });
+    }
     if (!env.DB) {
       return json({
         error: "Missing D1 binding. Add DB \u2192 kingsmade-store to this Worker."
