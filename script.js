@@ -176,10 +176,10 @@ function renderProducts() {
     const id = escapeAttr(product.id);
     const image = getImage(product);
     const imageMarkup = image
-      ? '<img src="' + escapeAttr(image) + '" alt="" loading="lazy" onerror="this.closest(\\'.product-image\\').classList.add(\\'image-missing\\');this.remove()">'
+      ? '<img src="' + escapeAttr(image) + '" alt="" loading="lazy" onerror="this.closest(\'.product-image\').classList.add(\'image-missing\');this.remove()">'
       : "";
     return '<article class="product-card">' +
-      '<button class="product-image ' + (image ? "" : "image-missing") + '" type="button" aria-label="View details: ' + escapeAttr(product.name) + '" onclick="openProduct(\\'' + id + '\\')">' +
+      '<button class="product-image ' + (image ? "" : "image-missing") + '" type="button" aria-label="View details: ' + escapeAttr(product.name) + '" onclick="openProduct(\'' + id + '\')">' +
         imageMarkup +
       '</button>' +
       '<div class="product-info">' +
@@ -187,8 +187,8 @@ function renderProducts() {
         '<h3>' + escapeHTML(product.name) + '</h3>' +
         '<div class="product-price">' + naira(product.price_ngn) + '</div>' +
         '<div class="product-actions">' +
-          '<button type="button" onclick="openProduct(\\'' + id + '\\')">VIEW DETAILS</button>' +
-          '<button type="button" onclick="addToCart(\\'' + id + '\\')">ADD TO BAG</button>' +
+          '<button type="button" onclick="openProduct(\'' + id + '\')">VIEW DETAILS</button>' +
+          '<button type="button" onclick="addToCart(\'' + id + '\')">ADD TO BAG</button>' +
         '</div>' +
       '</div>' +
     '</article>';
