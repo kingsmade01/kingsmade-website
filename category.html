@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0c1c36">
+  <meta name="description" content="Explore the KINGSMADE collection. Craft for Kings.">
+  <title>Collection | KINGSMADE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="category">
+<header class="site-header">
+  <button class="mobile-menu-btn" id="mobileMenu" type="button" aria-label="Open menu" aria-controls="mobileNav" aria-expanded="false"><span></span><span></span><span></span></button>
+  <a href="index.html" class="wordmark" aria-label="Kingsmade home">KINGSMADE</a>
+  <nav class="desktop-nav" aria-label="Main navigation">
+    <a href="index.html#categories">COLLECTION</a>
+    <a href="index.html#featured">FEATURED</a>
+    <a href="index.html#about">OUR HOUSE</a>
+  </nav>
+  <div class="header-actions">
+    <button class="icon-btn" id="searchToggle" type="button" aria-label="Search this collection">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7"></circle><path d="m16 16 5 5"></path></svg>
+    </button>
+    <button class="cart-trigger" id="cartOpen" type="button" aria-label="Open shopping bag">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1.2 12H5.2L4 8Z"></path><path d="M9 9V6a3 3 0 0 1 6 0v3"></path></svg>
+      <span id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+<nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+  <a href="index.html#categories">Shop categories</a>
+  <a href="index.html#featured">Featured pieces</a>
+  <a href="index.html#about">Our house</a>
+</nav>
+<main>
+  <section class="category-hero">
+    <div class="category-hero-image" id="categoryHeroImage" aria-hidden="true"></div>
+    <div class="category-hero-overlay" aria-hidden="true"></div>
+    <div class="category-hero-copy">
+      <a href="index.html#categories" class="back-link"><span aria-hidden="true">←</span> ALL CATEGORIES</a>
+      <p class="eyebrow">THE KINGSMADE COLLECTION</p>
+      <h1 id="categoryTitle">COLLECTION</h1>
+      <p id="categoryDescription">Discover distinctive pieces, crafted with purpose.</p>
+    </div>
+  </section>
+  <div class="search-wrap category-search" id="searchBox">
+    <label class="search-box">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7"></circle><path d="m16 16 5 5"></path></svg>
+      <input id="productSearch" type="search" placeholder="Search this collection..." aria-label="Search this collection">
+      <span class="search-hint">SEARCH</span>
+    </label>
+  </div>
+  <section class="collection category-products">
+    <div class="collection-heading section-heading">
+      <div><p class="eyebrow">CURATED FOR THE DISTINGUISHED</p><h2 id="listingHeading">THE COLLECTION</h2></div>
+      <a href="index.html#categories" class="text-link">ALL CATEGORIES <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="category-links" id="categoryLinks" aria-label="Browse other categories"></div>
+    <div class="collection-meta">
+      <span id="resultCount">OUR SELECTION</span>
+      <label class="sort-label">SORT:
+        <select id="sortProducts" aria-label="Sort products">
+          <option value="newest">Newest</option>
+          <option value="low">Price: Low to high</option>
+          <option value="high">Price: High to low</option>
+          <option value="az">Name: A–Z</option>
+        </select>
+      </label>
+    </div>
+    <div class="product-grid" id="products"><div class="loading">DISCOVERING THE COLLECTION...</div></div>
+    <p class="empty-state" id="emptyState" hidden>No pieces in this collection just yet. Please check back soon.</p>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="footer-main">
+    <div class="footer-brand">
+      <a href="index.html" class="footer-logo">KINGSMADE</a>
+      <p>CRAFT FOR KINGS.</p><p class="footer-note">A distinct expression of timeless style.</p>
+    </div>
+    <div><h3>EXPLORE</h3><a href="index.html#categories">Shop categories</a><a href="index.html#featured">Featured pieces</a><a href="index.html#about">Our house</a></div>
+    <div><h3>CONTACT</h3><a href="mailto:kingsmade01@gmail.com">Email KINGSMADE</a><a href="index.html#about">Our philosophy</a></div>
+    <div class="footer-social"><h3>FOLLOW KINGSMADE</h3><p>Join us across our social channels.</p><div class="social-links" id="socialLinks" aria-label="KINGSMADE social media"></div></div>
+  </div>
+  <div class="footer-bottom"><span>© <span id="copyrightYear">2026</span> KINGSMADE. ALL RIGHTS RESERVED.</span><span class="footer-motto">SIMPLE · CLEAN · TIMELESS</span></div>
+</footer>
+<div class="cart-overlay" id="cartOverlay"></div>
+<aside class="cart-drawer" id="cartDrawer" aria-label="Shopping bag" aria-modal="true">
+  <div class="cart-header"><h2>YOUR BAG</h2><button id="cartClose" type="button" aria-label="Close shopping bag">×</button></div>
+  <div id="cartItems" class="cart-items"><p>Your bag is empty.</p></div>
+  <div class="cart-summary"><div><span>Subtotal</span><strong id="cartSubtotal">₦0</strong></div><p>Delivery charges are calculated at checkout.</p><button class="checkout-button" id="checkoutButton" type="button">PROCEED TO CHECKOUT</button></div>
+</aside>
+<div class="modal-overlay" id="productModal" role="dialog" aria-modal="true" aria-label="Product details"><div class="product-modal"><button class="modal-close" id="modalClose" type="button" aria-label="Close product details">×</button><div id="modalContent"></div></div></div>
+<script src="script.js"></script>
+</body>
+</html>
