@@ -3,209 +3,159 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f5f1e9">
-  <meta name="description" content="KINGSMADE — Premium fashion, accessories and craftsmanship. Craft for Kings.">
+  <meta name="theme-color" content="#0c1c36">
+  <meta name="description" content="KINGSMADE — considered style, craftsmanship and distinction. Craft for Kings.">
   <title>KINGSMADE | Craft for Kings</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-
-<body>
-
-<header class="header">
-  <a href="#" class="wordmark">KINGSMADE</a>
-
-  <nav class="desktop-nav">
-    <a href="#collection">COLLECTION</a>
-    <a href="#collection" data-category-link="Clothing">CLOTHING</a>
-    <a href="#collection" data-category-link="Footwear">FOOTWEAR</a>
-    <a href="#collection" data-category-link="Accessories">ACCESSORIES</a>
+<body data-page="home">
+<header class="site-header">
+  <button class="mobile-menu-btn" id="mobileMenu" type="button" aria-label="Open menu" aria-controls="mobileNav" aria-expanded="false"><span></span><span></span><span></span></button>
+  <a href="index.html" class="wordmark" aria-label="Kingsmade home">KINGSMADE</a>
+  <nav class="desktop-nav" aria-label="Main navigation">
+    <a href="#categories">COLLECTION</a>
+    <a href="#featured">FEATURED</a>
     <a href="#about">OUR HOUSE</a>
   </nav>
-
   <div class="header-actions">
-    <button class="icon-btn" id="searchToggle" aria-label="Search">
-      <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7"></circle><path d="m16 16 5 5"></path></svg>
+    <button class="icon-btn" id="searchToggle" type="button" aria-label="Search the collection">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7"></circle><path d="m16 16 5 5"></path></svg>
     </button>
-
-    <button class="cart-trigger" id="cartOpen">
-      BAG <span id="cartCount">0</span>
+    <button class="cart-trigger" id="cartOpen" type="button" aria-label="Open shopping bag">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1.2 12H5.2L4 8Z"></path><path d="M9 9V6a3 3 0 0 1 6 0v3"></path></svg>
+      <span id="cartCount">0</span>
     </button>
-
-    <button class="mobile-menu-btn" id="mobileMenu" aria-label="Open menu">☰</button>
   </div>
 </header>
 
-<div class="mobile-nav" id="mobileNav">
-  <a href="#collection">Collection</a>
-  <a href="#collection" data-category-link="Clothing">Clothing</a>
-  <a href="#collection" data-category-link="Footwear">Footwear</a>
-  <a href="#collection" data-category-link="Accessories">Accessories</a>
-  <a href="#about">Our House</a>
-</div>
+<nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+  <a href="#categories">Shop categories</a>
+  <a href="#featured">Featured pieces</a>
+  <a href="#about">Our house</a>
+</nav>
 
 <main>
-
-<section class="hero">
-  <div class="hero-image"></div>
-  <div class="hero-overlay"></div>
-
-  <div class="hero-content">
-    <div class="hero-copy">
-      <p class="hero-overline">AN EXPRESSION OF EXCELLENCE</p>
-      <h1>KINGSMADE</h1>
-      <p class="hero-slogan">CRAFT FOR KINGS.</p>
-      <p class="hero-description">
-        A distinct expression of style, character and craftsmanship.
-      </p>
-      <a href="#collection" class="hero-button">DISCOVER THE COLLECTION <span>→</span></a>
-    </div>
-
-    <div class="monogram" aria-hidden="true">KM</div>
-  </div>
-
-  <div class="hero-bottom">
-    <span>EST. 2025</span>
-    <span>CRAFTED WITH PURPOSE</span>
-  </div>
-</section>
-
-<section class="intro" id="about">
-  <p class="eyebrow">THE KINGSMADE PHILOSOPHY</p>
-  <h2>Style is a statement.<br><em>Excellence is a standard.</em></h2>
-  <p>Discover a world of considered design, distinctive essentials and timeless expression.</p>
-</section>
-
-<section class="collection" id="collection">
-
-  <div class="collection-heading">
-    <div>
-      <p class="eyebrow">CURATED FOR THE DISTINGUISHED</p>
-      <h2>THE COLLECTION</h2>
-    </div>
-
-    <div class="collection-tools">
-      <div class="search-box" id="searchBox">
-        <input id="productSearch" type="search" placeholder="Search the collection..." aria-label="Search products">
-        <span>⌕</span>
+  <section class="hero" aria-label="KINGSMADE featured collection">
+    <div class="hero-image" aria-hidden="true"></div>
+    <div class="hero-overlay" aria-hidden="true"></div>
+    <div class="hero-content">
+      <div class="hero-copy" aria-live="polite">
+        <p class="hero-overline">AN EXPRESSION OF EXCELLENCE</p>
+        <h1>KINGSMADE</h1>
+        <p class="hero-slogan">CRAFT FOR KINGS.</p>
+        <p class="hero-description">SIMPLE. CLEAN. TIMELESS.</p>
+        <a href="#categories" class="hero-button">SHOP THE COLLECTION <span aria-hidden="true">→</span></a>
       </div>
-
-      <button class="menu-button" id="filterToggle">MENU <span>☰</span></button>
+      <div class="monogram" aria-hidden="true">KM</div>
     </div>
-  </div>
+    <div class="hero-bottom"><span>EST. 2025</span><span>CRAFTED WITH PURPOSE</span></div>
+    <div class="managed-hero-dots hero-dots" id="heroDots" aria-label="Hero slides"></div>
+  </section>
 
-  <div class="filter-panel" id="filterPanel">
-    <button class="filter active" data-filter="All">ALL</button>
-    <button class="filter" data-filter="Clothing">CLOTHING</button>
-    <button class="filter" data-filter="Footwear">FOOTWEAR</button>
-    <button class="filter" data-filter="Accessories">ACCESSORIES</button>
-    <button class="filter" data-filter="Materials">MATERIALS</button>
-    <button class="filter" data-filter="Men">MEN</button>
-    <button class="filter" data-filter="Women">WOMEN</button>
-    <button class="filter" data-filter="Children">CHILDREN</button>
-  </div>
-
-  <div class="collection-meta">
-    <span id="resultCount">OUR SELECTION</span>
-    <label>
-      SORT:
-      <select id="sortProducts">
-        <option value="newest">Newest</option>
-        <option value="low">Price: Low to high</option>
-        <option value="high">Price: High to low</option>
-        <option value="az">Name: A–Z</option>
-      </select>
+  <div class="search-wrap" id="searchBox">
+    <label class="search-box">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7"></circle><path d="m16 16 5 5"></path></svg>
+      <input id="productSearch" type="search" placeholder="Search for products..." aria-label="Search for products">
+      <span class="search-hint">SEARCH</span>
     </label>
   </div>
 
-  <div class="product-grid" id="products">
-    <div class="loading">DISCOVERING THE COLLECTION...</div>
-  </div>
+  <section class="category-section" id="categories">
+    <div class="section-heading category-heading">
+      <div>
+        <p class="eyebrow">DISCOVER YOUR STANDARD</p>
+        <h2>SHOP BY CATEGORY</h2>
+      </div>
+      <p class="section-aside">Considered essentials, made to be remembered.</p>
+    </div>
+    <div class="category-grid" id="categoryGrid" aria-live="polite"></div>
+    <p class="empty-state category-empty" id="categoryEmpty" hidden>Our categories are being prepared. Please check back soon.</p>
+  </section>
 
-  <p class="empty-state" id="emptyState" hidden>
-    No products found. Try another search.
-  </p>
-</section>
+  <section class="collection" id="featured">
+    <div class="collection-heading section-heading">
+      <div>
+        <p class="eyebrow">SELECTED FOR YOU</p>
+        <h2>FEATURED PIECES</h2>
+      </div>
+      <a href="category.html?all=1" class="text-link">VIEW ALL <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="collection-meta">
+      <span id="resultCount">OUR SELECTION</span>
+      <label class="sort-label">SORT:
+        <select id="sortProducts" aria-label="Sort products">
+          <option value="newest">Newest</option>
+          <option value="low">Price: Low to high</option>
+          <option value="high">Price: High to low</option>
+          <option value="az">Name: A–Z</option>
+        </select>
+      </label>
+    </div>
+    <div class="product-grid" id="products">
+      <div class="loading">DISCOVERING THE COLLECTION...</div>
+    </div>
+    <p class="empty-state" id="emptyState" hidden>No pieces to show just yet. Please check back soon.</p>
+  </section>
 
-<section class="brand-banner">
-  <div class="brand-banner-content">
-    <p class="eyebrow">THE ART OF DRESSING WELL</p>
-    <h2>Beyond fashion.<br><em>A way of life.</em></h2>
-    <a href="#collection" class="light-button">EXPLORE KINGSMADE →</a>
-  </div>
-</section>
-
+  <section class="brand-banner" id="about">
+    <div class="brand-banner-image" aria-hidden="true"></div>
+    <div class="brand-banner-overlay" aria-hidden="true"></div>
+    <div class="brand-banner-content">
+      <p class="eyebrow">THE KINGSMADE PHILOSOPHY</p>
+      <h2>Beyond fashion.<br><em>A way of life.</em></h2>
+      <p>Distinctive essentials. Timeless expression. Crafted with purpose.</p>
+      <a href="#categories" class="light-button">EXPLORE KINGSMADE <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
 </main>
 
-<footer class="footer">
+<footer class="site-footer">
   <div class="footer-main">
-    <div>
-      <a href="#" class="footer-logo">KINGSMADE</a>
+    <div class="footer-brand">
+      <a href="index.html" class="footer-logo">KINGSMADE</a>
       <p>CRAFT FOR KINGS.</p>
       <p class="footer-note">A distinct expression of timeless style.</p>
     </div>
-
     <div>
       <h3>EXPLORE</h3>
-      <a href="#collection">Collection</a>
-      <a href="#collection">Accessories</a>
-      <a href="#collection">Footwear</a>
+      <a href="#categories">Shop categories</a>
+      <a href="#featured">Featured pieces</a>
+      <a href="#about">Our house</a>
     </div>
-
     <div>
       <h3>CONTACT</h3>
       <a href="mailto:kingsmade01@gmail.com">Email KINGSMADE</a>
-      <a href="#about">Our House</a>
+      <a href="#about">Our philosophy</a>
     </div>
-
-    <div>
-      <h3>CURRENCY</h3>
-      <select id="currencySelect" aria-label="Select currency">
-        <option value="NGN">NGN ₦</option>
-        <option value="USD">USD $</option>
-        <option value="GBP">GBP £</option>
-        <option value="EUR">EUR €</option>
-      </select>
+    <div class="footer-social">
+      <h3>FOLLOW KINGSMADE</h3>
+      <p>Join us across our social channels.</p>
+      <div class="social-links" id="socialLinks" aria-label="KINGSMADE social media"></div>
     </div>
   </div>
-
   <div class="footer-bottom">
-    <span>© 2026 KINGSMADE. ALL RIGHTS RESERVED.</span>
-
-    <div class="social-links">
-      <a id="instagramLink" href="#" target="_blank" rel="noopener">INSTAGRAM</a>
-      <a id="facebookLink" href="#" target="_blank" rel="noopener">FACEBOOK</a>
-      <a id="xLink" href="#" target="_blank" rel="noopener">X</a>
-    </div>
+    <span>© <span id="copyrightYear">2026</span> KINGSMADE. ALL RIGHTS RESERVED.</span>
+    <span class="footer-motto">SIMPLE · CLEAN · TIMELESS</span>
   </div>
 </footer>
 
-<!-- SHOPPING CART -->
 <div class="cart-overlay" id="cartOverlay"></div>
-
-<aside class="cart-drawer" id="cartDrawer">
-  <div class="cart-header">
-    <h2>YOUR BAG</h2>
-    <button id="cartClose" aria-label="Close cart">×</button>
-  </div>
-
-  <div id="cartItems" class="cart-items">
-    <p>Your bag is empty.</p>
-  </div>
-
+<aside class="cart-drawer" id="cartDrawer" aria-label="Shopping bag" aria-modal="true">
+  <div class="cart-header"><h2>YOUR BAG</h2><button id="cartClose" type="button" aria-label="Close shopping bag">×</button></div>
+  <div id="cartItems" class="cart-items"><p>Your bag is empty.</p></div>
   <div class="cart-summary">
     <div><span>Subtotal</span><strong id="cartSubtotal">₦0</strong></div>
     <p>Delivery charges are calculated at checkout.</p>
-    <button class="checkout-button" id="checkoutButton">PROCEED TO CHECKOUT</button>
+    <button class="checkout-button" id="checkoutButton" type="button">PROCEED TO CHECKOUT</button>
   </div>
 </aside>
 
-<!-- PRODUCT DETAILS -->
-<div class="modal-overlay" id="productModal">
+<div class="modal-overlay" id="productModal" role="dialog" aria-modal="true" aria-label="Product details">
   <div class="product-modal">
-    <button class="modal-close" id="modalClose">×</button>
+    <button class="modal-close" id="modalClose" type="button" aria-label="Close product details">×</button>
     <div id="modalContent"></div>
   </div>
 </div>
