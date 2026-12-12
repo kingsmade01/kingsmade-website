@@ -45,9 +45,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .mobile-menu-btn, .mobile-nav { display: none; }
 
 .hero { min-height: min(670px, calc(100svh - 76px)); height: 610px; max-height: 720px; position: relative; color: var(--ivory); background: var(--navy); overflow: hidden; }
-.hero-image { position: absolute; inset: 0; background-image: url("https://images.pexels.com/photos/35277317/pexels-photo-35277317.jpeg?auto=compress&cs=tinysrgb&w=2200&dpr=1"); background-size: cover; background-position: center 18%; transform: scale(1.01); transition: background-image .25s ease, opacity .35s ease, transform 6s ease; }
-.hero-overlay { position: absolute; inset: 0; background: linear-gradient(90deg,rgba(20,17,14,.78) 0%,rgba(20,17,14,.40) 43%,rgba(20,17,14,.05) 100%); }
-.managed-hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero-image { position: absolute; inset: 0 0 0 42%; background-image: url("https://images.pexels.com/photos/35277317/pexels-photo-35277317.jpeg?auto=compress&cs=tinysrgb&w=2200&dpr=1"); background-size: cover; background-position: center 18%; transform: scale(1.01); transition: background-image .25s ease, opacity .35s ease, transform 6s ease; }
+.hero-overlay { position: absolute; inset: 0; background: linear-gradient(90deg,var(--navy-deep) 0%,var(--navy-deep) 39%,rgba(7,21,42,.45) 56%,rgba(7,21,42,.04) 78%,transparent 100%); }
+.managed-hero-video { position: absolute; inset: 0 0 0 42%; width: 58%; height: 100%; object-fit: cover; }
 .hero-content { min-height: 100%; position: relative; display: flex; align-items: center; justify-content: space-between; padding: 54px 9%; }
 .hero-copy { max-width: 620px; z-index: 2; animation: heroTextIn .65s ease both; }
 .hero-overline, .eyebrow { margin: 0; color: var(--gold); font-size: 10px; font-weight: 700; letter-spacing: .26em; }
@@ -58,7 +58,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .hero-button, .light-button { display: inline-flex; align-items: center; gap: 28px; margin-top: 33px; padding: 16px 22px; background: var(--gold); color: var(--navy-deep); border: 1px solid var(--gold); font-size: 9px; font-weight: 700; letter-spacing: .19em; transition: .25s ease; }
 .hero-button:hover, .light-button:hover { background: transparent; color: var(--gold-light); }
 .hero-button span, .light-button span { font-size: 18px; line-height: .7; }
-.monogram { padding-right: 10px; user-select: none; color: rgba(224,200,145,.12); font-family: var(--serif); font-size: clamp(130px,21vw,280px); line-height: 1; letter-spacing: -.12em; }
+.monogram { display: none; }
 .hero-bottom { position: absolute; bottom: 25px; left: 9%; right: 9%; display: flex; justify-content: space-between; color: rgba(255,253,248,.72); font-size: 8px; font-weight: 600; letter-spacing: .22em; }
 .managed-hero-dots { position: absolute; z-index: 5; right: 9%; bottom: 24px; display: flex; gap: 9px; }
 .managed-hero-dots button { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--gold-light); background: transparent; padding: 0; }
@@ -207,12 +207,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .mobile-nav a { font-size: 10px; }
   .hero { height: 570px; min-height: 520px; }
   .hero-content { padding: 46px 7%; }
-  .hero-copy { max-width: 90%; }
-  .hero h1 { font-size: clamp(43px,10vw,72px); letter-spacing: .06em; }
+  .hero-image, .managed-hero-video { inset: 0 0 0 42%; width: 58%; }\n  .hero-copy { max-width: 72%; }
+  .hero h1 { font-size: clamp(30px,7.8vw,42px); letter-spacing: .035em; }
   .hero-slogan { font-size: clamp(16px,4vw,22px); letter-spacing: .12em; }
   .hero-description { font-size: 8px; letter-spacing: .16em; }
-  .hero-overlay { background: linear-gradient(90deg,rgba(20,17,14,.72),rgba(20,17,14,.34)); }
-  .monogram { position: absolute; right: 8%; bottom: 52px; font-size: 125px; opacity: .7; }
+  .hero-overlay { background: linear-gradient(90deg,rgba(7,21,42,.82) 0%,rgba(7,21,42,.54) 58%,rgba(7,21,42,.12) 100%); }
+  .monogram { display: none; }
   .hero-bottom { left: 7%; right: 7%; bottom: 19px; font-size: 7px; }
   .managed-hero-dots { right: 7%; bottom: 49px; }
   .search-wrap { width: 88%; margin-bottom: 56px; }
