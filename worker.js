@@ -280,7 +280,7 @@ async function api(request, env, url) {
   }
   if (path === "/api/storefront/products" && method === "GET") {
     const r = await env.DB.prepare(
-      "SELECT id,name,description,price_ngn,category,image_url,sizes_json,colors_json FROM products WHERE is_active=1 ORDER BY id DESC LIMIT 500"
+      "SELECT id,name,description,price_ngn,category,image_url,sizes_json,colors_json,category_id,is_active FROM products WHERE is_active=1 ORDER BY id DESC LIMIT 500"
     ).all();
     return json({products:r.results||[]}, 200, {"Cache-Control":"no-store"});
   }
@@ -1904,6 +1904,7 @@ var worker_default = {
     };
     const staticAssets = {
       "/index.html": [readStaticBinding("STOREFRONT_HTML"), "text/html; charset=utf-8"],
+      "/category.html": [readStaticBinding("STOREFRONT_CATEGORY_HTML"), "text/html; charset=utf-8"],
       "/script.js": [readStaticBinding("STOREFRONT_JS"), "text/javascript; charset=utf-8"],
       "/style.css": [readStaticBinding("STOREFRONT_CSS"), "text/css; charset=utf-8"]
     };
