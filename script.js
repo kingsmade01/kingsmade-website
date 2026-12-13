@@ -495,7 +495,7 @@ function showHeroSlide(index,resetTimer=false){
   const hero=$("homepageHero");
   const eyebrow=$("heroEyebrow"),heading=$("heroHeading"),subtitle=$("heroSubtitle");
   const button=$("heroButton"),image=$("heroBackground");
-  if(!slide||slide.is_active===false)return;
+  if(!slide)return;
   hero?.classList.remove("is-hidden");
   if(eyebrow)eyebrow.textContent=slide.eyebrow||"CRAFT FOR KINGS";
   if(heading)heading.textContent=slide.heading||"KINGSMADE";
@@ -522,12 +522,12 @@ function showHeroSlide(index,resetTimer=false){
 }
 function startHeroRotation(){
   if(heroRotation)clearInterval(heroRotation);
-  if(heroSlides.filter(s=>s.is_active!==false).length<2)return;
+  if(heroSlides.length<2)return;
   heroRotation=setInterval(()=>{
     let next=activeHeroSlide;
     for(let tries=0;tries<heroSlides.length;tries++){
       next=(next+1)%heroSlides.length;
-      if(heroSlides[next].is_active!==false)break;
+      if(heroSlides[next])break;
     }
     showHeroSlide(next);
   },5000);
@@ -537,7 +537,7 @@ async function loadKingsmadeHero(){
     const response=await fetch("/api/hero-slides",{cache:"no-store"});
     if(!response.ok)throw new Error("Hero slides unavailable");
     const data=await response.json();
-    heroSlides=Array.isArray(data.slides)?data.slides.filter(s=>s&&s.is_active!==false):[];
+    heroSlides=Array.isArray(data.slides)?data.slides.filter(s=>s&&(s.is_active===undefined||Number(s.is_active)!==0)):[];
   }catch(error){
     console.warn("KINGSMADE hero slider:",error);
     heroSlides=[];
