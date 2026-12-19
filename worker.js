@@ -17,14 +17,29 @@ const DEFAULT_HERO = {
   is_visible: 1
 };
 
+function secureResponse(response) {
+  const headers = new Headers(response.headers);
+
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("X-Frame-Options", "DENY");
+  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  headers.set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data:; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests");
+
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
+
 function json(data, status = 200) {
-  return Response.json(data, {
+  return secureResponse(Response.json(data, {
     status,
     headers: {
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff"
+      "Cache-Control": "no-store"
     }
-  });
+  }));
 }
 
 /* ---------------- PUBLIC PRODUCTS ---------------- */
@@ -86,6 +101,49 @@ async function getHero(env) {
   }
 }
 
+/* ---------------- EDITABLE HERO SLIDES ---------------- */
+async function getHeroSlides(env) {
+  try {
+    await env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS km_site_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL)"
+    ).run();
+    const row = await env.DB.prepare(
+      "SELECT setting_value FROM km_site_settings WHERE setting_key='hero_slides' LIMIT 1"
+    ).first();
+    if (row?.setting_value) {
+      const slides = JSON.parse(row.setting_value);
+      if (Array.isArray(slides) && slides.length) return slides;
+    }
+    const legacy = await getHero(env);
+    return [{
+      id: "default",
+      eyebrow: "CRAFT FOR KINGS",
+      heading: "KINGSMADE",
+      subtitle: "SIMPLE / CLEAN / TIMELESS",
+      image_url: legacy.image_url || "",
+      button_text: legacy.button_text || "START SHOPPING",
+      button_url: legacy.button_url || "#shop",
+      is_active: true,
+      sort_order: 0
+    }];
+  } catch (error) {
+    if (/no such table/i.test(error.message || "")) {
+      return [{
+        id: "default",
+        eyebrow: "CRAFT FOR KINGS",
+        heading: "KINGSMADE",
+        subtitle: "SIMPLE / CLEAN / TIMELESS",
+        image_url: "",
+        button_text: "START SHOPPING",
+        button_url: "#shop",
+        is_active: true,
+        sort_order: 0
+      }];
+    }
+    throw error;
+  }
+}
+
 /* ---------------- MAIN WORKER ---------------- */
 
 export default {
@@ -114,6 +172,11 @@ export default {
           return json({ products });
         }
 
+        if (path === "/api/hero-slides") {
+          const slides = await getHeroSlides(env);
+          return json({ slides });
+        }
+
         if (path === "/api/hero") {
           const hero = await getHero(env);
           return json({ hero });
@@ -133,13 +196,14 @@ export default {
       }
 
       if (!env.ASSETS) {
-        return new Response(
+        return secureResponse(new Response(
           "Static assets binding ASSETS is missing.",
           { status: 503 }
-        );
+        ));
       }
 
-      return await env.ASSETS.fetch(request);
+      const assetResponse = await env.ASSETS.fetch(request);
+      return secureResponse(assetResponse);
 
     } catch (error) {
       console.error("KINGSMADE storefront error:", error);

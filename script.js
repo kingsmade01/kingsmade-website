@@ -8,6 +8,7 @@
 
 let products = [];
 let cart = [];
+let selectedCategory = "";
 
 const CART_STORAGE_KEY = "kingsmade_cart_v1";
 
@@ -189,7 +190,14 @@ function renderProducts() {
     return;
   }
 
-  products.forEach(product => {
+  const query=($("storeSearch")?.value||"").trim().toLowerCase();
+  const visibleProducts=products.filter(product=>{
+    const matchesText=!query||(product.name+" "+(product.category||"")+" "+(product.description||"")).toLowerCase().includes(query);
+    const matchesCategory=!selectedCategory||(product.category||"").toLowerCase().includes(selectedCategory.toLowerCase());
+    return matchesText&&matchesCategory;
+  });
+  if(!visibleProducts.length){const empty=document.createElement("p");empty.textContent="No products match this selection yet.";container.appendChild(empty);return;}
+  visibleProducts.forEach(product => {
     const card = document.createElement("article");
     card.className = "card";
 
@@ -461,7 +469,114 @@ function checkout() {
   );
 }
 
-/* ---------------- INITIALISE STORE ---------------- */
+/* ---------------- EDITABLE HERO SLIDER ---------------- */
+let heroSlides = [];
+let activeHeroSlide = 0;
+let heroRotation = null;
 
+function renderHeroDots(){
+  const dots=$("heroDots");
+  if(!dots)return;
+  dots.replaceChildren();
+  heroSlides.forEach((slide,index)=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.className=index===activeHeroSlide?"active":"";
+    button.setAttribute("aria-label","Show hero slide "+(index+1));
+    button.setAttribute("aria-current",index===activeHeroSlide?"true":"false");
+    button.addEventListener("click",()=>showHeroSlide(index,true));
+    dots.appendChild(button);
+  });
+}
+function showHeroSlide(index,resetTimer=false){
+  if(!heroSlides.length)return;
+  activeHeroSlide=(index+heroSlides.length)%heroSlides.length;
+  const slide=heroSlides[activeHeroSlide];
+  const hero=$("homepageHero");
+  const eyebrow=$("heroEyebrow"),heading=$("heroHeading"),subtitle=$("heroSubtitle");
+  const button=$("heroButton"),image=$("heroBackground");
+  if(!slide)return;
+  hero?.classList.remove("is-hidden");
+  if(eyebrow)eyebrow.textContent=slide.eyebrow||"CRAFT FOR KINGS";
+  if(heading)heading.textContent=slide.heading||"KINGSMADE";
+  if(subtitle)subtitle.textContent=slide.subtitle||"SIMPLE / CLEAN / TIMELESS";
+  if(button){
+    button.textContent=(slide.button_text||"START SHOPPING").replace(/[↗→›»]/g,"").trim();
+    const raw=typeof slide.button_url==="string"?slide.button_url.trim():"#shop";
+    try{
+      const target=new URL(raw,location.origin);
+      button.href=(target.origin===location.origin&&["https:","http:"].includes(target.protocol))||
+        (target.protocol==="https:"&&target.origin!==location.origin)?target.href:"#shop";
+    }catch{button.href="#shop";}
+  }
+  const imageURL=safeImageURL(slide.image_url||"");
+  if(image){
+    if(imageURL){image.src=imageURL;image.hidden=false;}
+    else{image.removeAttribute("src");image.hidden=true;}
+  }
+  renderHeroDots();
+  if(resetTimer&&heroRotation){
+    clearInterval(heroRotation);
+    startHeroRotation();
+  }
+}
+function startHeroRotation(){
+  if(heroRotation)clearInterval(heroRotation);
+  if(heroSlides.length<2)return;
+  heroRotation=setInterval(()=>{
+    let next=activeHeroSlide;
+    for(let tries=0;tries<heroSlides.length;tries++){
+      next=(next+1)%heroSlides.length;
+      if(heroSlides[next])break;
+    }
+    showHeroSlide(next);
+  },5000);
+}
+async function loadKingsmadeHero(){
+  try{
+    const response=await fetch("/api/hero-slides",{cache:"no-store"});
+    if(!response.ok)throw new Error("Hero slides unavailable");
+    const data=await response.json();
+    heroSlides=Array.isArray(data.slides)?data.slides.filter(s=>s&&(s.is_active===undefined||Number(s.is_active)!==0)):[];
+  }catch(error){
+    console.warn("KINGSMADE hero slider:",error);
+    heroSlides=[];
+  }
+  if(!heroSlides.length){
+    heroSlides=[{eyebrow:"CRAFT FOR KINGS",heading:"KINGSMADE",subtitle:"SIMPLE / CLEAN / TIMELESS",image_url:"",button_text:"START SHOPPING",button_url:"#shop",is_active:true}];
+  }
+  activeHeroSlide=0;
+  showHeroSlide(0);
+  startHeroRotation();
+}
+function initStorefrontControls() {
+  const menuButton = document.querySelector(".menu-btn");
+  const bagButton = document.querySelector(".bag-btn");
+  const closeCartButton = document.querySelector(".cart-head button");
+  const checkoutButton = $("checkoutButton");
+  const overlay = $("overlay");
+  menuButton?.addEventListener("click", () => {
+    document.body.classList.toggle("menu-open");
+    menuButton.setAttribute("aria-expanded", document.body.classList.contains("menu-open") ? "true" : "false");
+  });
+  bagButton?.addEventListener("click", () => toggleCart());
+  closeCartButton?.addEventListener("click", () => toggleCart(false));
+  checkoutButton?.addEventListener("click", checkout);
+  overlay?.addEventListener("click", () => toggleCart(false));
+  document.querySelectorAll(".mobile-nav a").forEach(link => link.addEventListener("click", () => {
+    document.body.classList.remove("menu-open");
+    menuButton?.setAttribute("aria-expanded", "false");
+  }));
+}
+
+/* ---------------- INITIALISE STORE ---------------- */
+initStorefrontControls();
+$("storeSearch")?.addEventListener("input",renderProducts);
+document.querySelectorAll(".category-tile[data-category]").forEach(tile=>tile.addEventListener("click",()=>{
+  selectedCategory=tile.dataset.category||"";
+  const search=$("storeSearch");if(search)search.value="";
+  renderProducts();
+}));
 renderCart();
 loadProducts();
+loadKingsmadeHero();
