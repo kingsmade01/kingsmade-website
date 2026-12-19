@@ -713,6 +713,34 @@ tr:last-child td{border-bottom:0}
 .profit-negative{color:var(--red)}
 @media(max-width:1050px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two-col{grid-template-columns:1fr}.main{padding:22px 20px 50px}}
 @media(max-width:720px){.sidebar{transform:translateX(-100%);transition:transform .2s;width:260px;box-shadow:15px 0 35px #0008}.sidebar.open{transform:translateX(0)}.main{margin-left:0;padding:18px 14px 40px}.hamb{display:inline-flex}.topbar{align-items:flex-start}.page-title{font-size:24px}.rate-pill{display:none}.grid{gap:9px}.stat{padding:13px;min-height:102px}.stat-value{font-size:21px}.stat-label{font-size:9px}.form-grid{grid-template-columns:1fr}.span2{grid-column:auto}.login-card{padding:27px 22px}.top-actions .btn{padding:8px 10px;font-size:11px}}
+
+/* KINGSMADE Liquid Glass — navy and champagne edition */
+:root{--bg:#06152d;--panel:rgba(13,31,58,.62);--panel2:rgba(18,42,73,.72);--line:rgba(214,184,117,.24);--gold:#d6b875;--gold2:#f0d9a4;--ivory:#f7f3eb;--muted:#b9c8dc;--radius:18px}
+body{background:radial-gradient(ellipse at 12% 8%,rgba(38,82,137,.48),transparent 42%),radial-gradient(ellipse at 88% 82%,rgba(25,61,104,.42),transparent 46%),linear-gradient(135deg,#06152d,#091d39 52%,#06152d);background-attachment:fixed}
+.login-wrap{background:radial-gradient(ellipse at 50% 12%,rgba(214,184,117,.12),transparent 48%),transparent}
+.login-card,.sidebar,.panel,.stat,.modal,.rate-pill,.table-wrap,.notice,.toast{background:rgba(10,27,52,.62);border:1px solid rgba(214,184,117,.22);backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%);box-shadow:0 18px 55px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.075)}
+.login-card{background:linear-gradient(145deg,rgba(18,42,73,.78),rgba(6,21,45,.82));border-color:rgba(214,184,117,.38);box-shadow:0 28px 90px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.12)}
+.sidebar{background:rgba(5,18,39,.78);border-right-color:rgba(214,184,117,.28)}
+.side-logo,.wordmark{color:#f7f3eb;text-shadow:0 0 24px rgba(214,184,117,.14)}
+.nav button{color:#d5deeb;border:1px solid transparent;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.nav button:hover,.nav button.active{background:linear-gradient(110deg,rgba(214,184,117,.2),rgba(214,184,117,.06));border-color:rgba(214,184,117,.32);color:var(--gold2);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.btn{background:linear-gradient(135deg,#f0d9a4,#c9a963);border-color:rgba(255,235,190,.5);box-shadow:0 6px 22px rgba(214,184,117,.16);transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.btn:hover{background:linear-gradient(135deg,#f7e5bb,#d6b875);transform:translateY(-1px);box-shadow:0 10px 28px rgba(214,184,117,.23)}
+.btn.ghost{background:rgba(255,255,255,.045);border-color:rgba(214,184,117,.28);color:var(--ivory);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.field input,.field textarea,.field select,.toolbar input,.toolbar select{background:rgba(3,14,31,.56);border-color:rgba(196,211,232,.2);color:var(--ivory);backdrop-filter:blur(12px)}
+.stat{background:linear-gradient(145deg,rgba(24,51,83,.7),rgba(8,25,49,.64));border-color:rgba(214,184,117,.2)}
+.panel{background:linear-gradient(145deg,rgba(17,40,69,.72),rgba(7,23,46,.68));border-color:rgba(214,184,117,.2)}
+th{background:rgba(214,184,117,.09);color:#e8d6ae}
+td{border-bottom-color:rgba(196,211,232,.12)}
+.badge{background:rgba(214,184,117,.13);color:var(--gold2)}
+.modal{background:rgba(7,23,46,.9);border-color:rgba(214,184,117,.32)}
+.notice{background:rgba(214,184,117,.075);color:#ead9b4}
+.rate-pill{color:var(--gold2)}
+.toast{background:rgba(240,217,164,.94);color:#14213a}
+.topbar{padding:12px 16px;border:1px solid rgba(214,184,117,.18);border-radius:18px;background:rgba(7,23,46,.34);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+@media(prefers-reduced-motion:reduce){.btn,.nav button{transition:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.login-card,.sidebar,.panel,.stat,.modal,.rate-pill,.table-wrap,.notice,.toast{background:#0b1d37}}
+
 </style>
 </head>
 <body>
